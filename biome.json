@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/convex/_generated", "!**/routeTree.gen.ts"]
+    "includes": ["**", "!**/dist", "!**/convex/_generated", "!**/routeTree.gen.ts", "!refs"]
   },
   "formatter": {
     "indentStyle": "space",
