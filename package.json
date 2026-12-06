@@ -1,0 +1,23 @@
+{
+  "name": "jportfolio",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --parallel --filter '*' dev",
+    "dev:web": "bun run --filter web dev",
+    "dev:backend": "bun run --filter @repo/backend dev",
+    "build": "bun run --filter web build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "browse": "uv run scripts/browse.py"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^7.0.2"
+  }
+}

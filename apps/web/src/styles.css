@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: oklch(0.18 0.01 260);
+  --color-paper: oklch(0.98 0.005 90);
+  --color-accent: oklch(0.68 0.19 35);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    background: light-dark(var(--color-paper), var(--color-ink));
+    color: light-dark(var(--color-ink), var(--color-paper));
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}
+
+/* Native scroll-driven progress bar: no JS */
+.scroll-progress {
+  animation: grow linear;
+  animation-timeline: scroll(root);
+  transform-origin: left;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
