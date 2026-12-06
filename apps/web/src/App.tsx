@@ -1,55 +1,52 @@
-import { useEffect, useRef } from "react";
-import { Guestbook } from "./components/Guestbook";
+import { useEffect } from "react";
+import { About } from "./components/About";
+import { Beyond } from "./components/Beyond";
+import { ChapterRail } from "./components/ChapterRail";
+import { Contact } from "./components/Contact";
+import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
-import { gsap, prefersReducedMotion, startSmoothScroll, useGSAP } from "./lib/motion";
+import { Monolith } from "./components/Monolith";
+import { Projects } from "./components/Projects";
+import { SectionIndex } from "./components/SectionIndex";
+import { Work } from "./components/Work";
+import { ScrollTrigger, startSmoothScroll } from "./lib/motion";
 
-const projects = [
-  { title: "Project one", blurb: "Replace with a real project." },
-  { title: "Project two", blurb: "Replace with a real project." },
-  { title: "Project three", blurb: "Replace with a real project." },
-];
-
-export function App({ backend }: { backend: boolean }) {
-  const grid = useRef<HTMLElement>(null);
-
+export function App() {
   useEffect(() => startSmoothScroll(), []);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-      gsap.from(".card", {
-        y: 60,
-        opacity: 0,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: grid.current, start: "top 80%" },
-      });
-    },
-    { scope: grid },
-  );
-
+  // The page grows after first paint (fonts, the pinned flow scene, plates). Re-measure every trigger whenever
+  // the document height changes, or triggers near the end of the page sit at stale positions and never fire.
+  useEffect(() => {
+    let height = 0;
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (Math.abs(h - height) < 2) return;
+      height = h;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    ro.observe(document.body);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
   return (
     <>
-      <div className="scroll-progress fixed inset-x-0 top-0 z-50 h-1 bg-accent" />
-      <Hero />
-      <section ref={grid} className="mx-auto grid max-w-5xl gap-6 px-6 py-32 md:grid-cols-3">
-        {projects.map((p) => (
-          <article
-            key={p.title}
-            className="card rounded-2xl border border-current/10 p-6 transition-colors hover:border-accent"
-          >
-            <h2 className="text-xl font-semibold">{p.title}</h2>
-            <p className="mt-2 opacity-70">{p.blurb}</p>
-          </article>
-        ))}
-      </section>
-      {backend ? (
-        <Guestbook />
-      ) : (
-        <p className="pb-24 text-center opacity-60">
-          Convex is not connected. Run <code>bun run dev:backend</code> and set VITE_CONVEX_URL.
-        </p>
-      )}
+      <div className="grain" aria-hidden />
+      <Monolith />
+      <Header />
+      <ChapterRail />
+      <SectionIndex />
+      <main className="relative z-10">
+        <Hero />
+        <About />
+        <Work />
+        <Projects />
+        <Beyond />
+        <Contact />
+      </main>
     </>
   );
 }

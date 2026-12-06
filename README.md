@@ -2,11 +2,12 @@
 
 Simple Bun monorepo for my portfolio site.
 
-| Path                | What                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `apps/web`          | Vite 8 + React 19 (React Compiler) + Tailwind 4 + GSAP 3.15 (ScrollTrigger, SplitText) + Lenis |
-| `packages/backend`  | Convex schema and functions, exported as `@repo/backend/api`                                   |
-| `scripts/browse.py` | Python + Playwright: screenshots the site and reports console errors                           |
+| Path                        | What                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `apps/web`                  | Vite 8 + React 19 (React Compiler) + Tailwind 4 + GSAP 3.15 (ScrollTrigger, SplitText) + Lenis |
+| `packages/backend`          | Convex schema and functions, exported as `@repo/backend/api`                                   |
+| `scripts/browse.py`         | Python + Playwright: screenshots the site and reports console errors                           |
+| `scripts/motion_capture.py` | Python + Playwright: scrolls and hovers a page, writes filmstrips, video and animation timings |
 
 Type checking uses **TypeScript 7** (the Go-native `tsc`). Lint/format uses **Biome**.
 
