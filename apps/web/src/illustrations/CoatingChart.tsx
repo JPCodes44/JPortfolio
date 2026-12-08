@@ -460,7 +460,6 @@ export function CoatingChart() {
           style={{
             position: "absolute",
             pointerEvents: "auto",
-            cursor: "ew-resize",
             touchAction: "pan-y",
             left: `${((CX0 - 8) / 640) * 100}%`,
             width: `${((CX1 - CX0 + 16) / 640) * 100}%`,

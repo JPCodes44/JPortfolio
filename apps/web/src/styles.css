@@ -40,6 +40,10 @@
     outline: 1px solid var(--color-accent);
     outline-offset: 4px;
   }
+  /* In the base layer so the custom cursor (unlayered, below) can hide it for mouse users. */
+  [role="slider"] {
+    cursor: ew-resize;
+  }
 }
 
 /* ---- Type roles ---- */
@@ -104,6 +108,78 @@
   transform: scaleX(1);
   transform-origin: left;
   transition-duration: 600ms;
+}
+
+/* ---- Cursor: a point of ink; an opal pearl develops around it over anything interactive ---- */
+.has-cursor,
+.has-cursor * {
+  cursor: none;
+}
+.has-cursor select {
+  cursor: auto;
+}
+.cursor-dot,
+.cursor-halo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 400ms var(--ease-ghost);
+}
+.cursor-halo {
+  mix-blend-mode: multiply; /* pearl tints the paper, ink underneath stays readable */
+}
+.has-cursor .cursor-dot,
+.has-cursor .cursor-halo {
+  opacity: 1;
+}
+.has-cursor.cursor-out .cursor-dot,
+.has-cursor.cursor-out .cursor-halo {
+  opacity: 0;
+}
+.cursor-dot::before,
+.cursor-halo::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition: scale 600ms var(--ease-ghost);
+}
+.cursor-dot::before {
+  inset: -3.5px;
+  background: var(--color-ink);
+}
+.cursor-halo::before {
+  inset: -24px;
+  scale: 0;
+  background:
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.85), transparent 46%),
+    conic-gradient(from 200deg, #cfc8f5, #c4ecdf, #fbd9c2, #cfc8f5);
+  box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.16);
+  animation: pearl 14s linear infinite;
+}
+.cursor-hover .cursor-halo::before {
+  scale: 1;
+}
+.cursor-hover .cursor-dot::before {
+  scale: 0.7;
+}
+.cursor-press .cursor-dot::before {
+  scale: 0.5;
+  transition-duration: 200ms;
+}
+.cursor-press.cursor-hover .cursor-halo::before {
+  scale: 0.82;
+  transition-duration: 200ms;
+}
+@keyframes pearl {
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* ---- Grain: one fixed layer over the paper ---- */
@@ -254,5 +330,12 @@
   }
   .link::after {
     transition: none;
+  }
+  .cursor-dot,
+  .cursor-halo,
+  .cursor-dot::before,
+  .cursor-halo::before {
+    transition: none;
+    animation: none;
   }
 }

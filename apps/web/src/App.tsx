@@ -3,6 +3,7 @@ import { About } from "./components/About";
 import { Beyond } from "./components/Beyond";
 import { ChapterRail } from "./components/ChapterRail";
 import { Contact } from "./components/Contact";
+import { Cursor } from "./components/Cursor";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Monolith } from "./components/Monolith";
@@ -47,6 +48,7 @@ export function App() {
         <Beyond />
         <Contact />
       </main>
+      <Cursor />
     </>
   );
 }
