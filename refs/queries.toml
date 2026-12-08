@@ -1,0 +1,89 @@
+# Search queries for scripts/gather_refs.py. Edit and re-run: `bun run refs`.
+# Each [topic] becomes refs/<slug>.md plus refs/images/<slug>/ (freely licensed images only).
+# Keys: search (Bing/Google web search), images (Bing image search, saved locally + gitignored), web (Hacker News + Wikipedia search), papers (OpenAlex), youtube, wikipedia (exact article titles), commons, arena, archive, musicbrainz (artist names).
+
+# Images (Commons or image search) whose file name contains any of these are not downloaded.
+# Image-search names are slugs of the result title: add a slug fragment here to keep a junk result out.
+[skip_images]
+words = [
+  "logo", "construction", "crane", "wikicurious", "signature", "fotograma", "tokyo node",
+  # fantome-mori: AI art, stock portraits, fan art, and duplicate photos of the Fantôme CD/LP
+  "holographic-buddha", "holographic buddha", "stock", "asian-woman", "high-key", "black-and-white-portrait",
+  "image-analysis", "light-and-shadows", "typographic-portrait", "kitathecrystalblues", "fantome-cd-by",
+  "fantome-vinyl", "fant-me-2lp", "new-2lp", "shm-cd", "2022-reis", "yahoo-fantome",
+  "cd-utada-hikaru-fantome", "fant-me-agxdlh", "music-lp-fant-me", "utada-hikaru-fantome-original", "fantome-lp",
+  "nirvana-1997-imdb", "nirvana-1997-sfd", "portraits-du-photographe", "vu-cannes-par", "otakuzegan", "netflix",
+  "live-hikaru-utada", "live-chronicles", "julien-mignot-cannes", "julien-mignot-john-cale",
+]
+# Whole slugs (for names too short to use as a fragment).
+exact = ["fant-me", "utada-hikaru-fantome"]
+
+[perfume]
+title = "Perfume (パフューム)"
+web = [
+  "Perfume Rhizomatiks",
+  "Daito Manabe",
+  "Perfume (グループ)",
+  "ライゾマティクス",
+  "中田ヤスタカ",
+  "MIKIKO 振付",
+]
+papers = ["Perfume Rhizomatiks live performance technology", "J-pop idol media technology dance"]
+youtube = [
+  "Perfume Polyrhythm official music video",
+  "Perfume Spending all my time official",
+  "Perfume Cannes Lions 2013 performance",
+  "Perfume Reframe Rhizomatiks",
+  "Perfume Spring of Life official",
+  "Perfume Polygon Wave official",
+]
+wikipedia = ["Perfume (Japanese band)", "Rhizomatiks", "Daito Manabe", "Yasutaka Nakata", "Mikiko (choreographer)"]
+commons = ["Perfume (Japanese band)", "Perfume concert"]
+arena = ["perfume japan", "rhizomatiks", "daito manabe"]
+musicbrainz = ["Perfume"]
+
+# The one aesthetic: Utada's Fantôme cover × Mariko Mori's techno-Buddhism.
+[fantome-mori]
+title = "Fantôme × Mariko Mori: ghostly monochrome meets techno-Buddhism"
+search = [
+  "Mariko Mori techno buddhism",
+  "Mariko Mori Nirvana Pure Land 1998 analysis",
+  "Mariko Mori Wave UFO",
+  "Mariko Mori Tom Na H-iu",
+  "Mariko Mori Esoteric Cosmos",
+  "Hikaru Utada Fantôme album cover photography",
+  "Julien Mignot photographer",
+  "Julien Mignot Hikaru Utada",
+  "宇多田ヒカル Fantôme ジャケット",
+  "森万里子 テクノ仏教",
+]
+images = [
+  "Hikaru Utada Fantôme album cover",
+  "宇多田ヒカル Fantôme ジャケット写真",
+  "Hikaru Utada black and white portrait Fantome era",
+  "Julien Mignot photography portrait",
+  "Julien Mignot Utada Hikaru photo",
+  "Mariko Mori Pure Land 1998",
+  "Mariko Mori Burning Desire",
+  "Mariko Mori Nirvana 1997",
+  "Mariko Mori Kumano",
+  "Mariko Mori Wave UFO",
+  "Mariko Mori Tom Na H-iu",
+  "Mariko Mori Beginning of the End",
+  "Mariko Mori Miko no Inori",
+  "Mariko Mori Transcircle",
+  "Mariko Mori Ring One with Nature",
+  "Mariko Mori Oneness",
+]
+youtube = [
+  "Mariko Mori Miko no Inori",
+  "Mariko Mori Nirvana",
+  "Mariko Mori interview",
+  "Mariko Mori Wave UFO",
+  "宇多田ヒカル 道 MV",
+  "宇多田ヒカル 花束を君に MV",
+]
+wikipedia = ["Mariko Mori", "Fantôme (album)", "Hikaru Utada", "Pure Land Buddhism", "Esoteric Buddhism"]
+commons = ["Mariko Mori", "Mariko Mori Ring One with Nature"]
+arena = ["mariko mori", "techno buddhism", "cyber buddhism", "utada"]
+papers = ["Mariko Mori technology Buddhism art", "Mariko Mori Pure Land cyborg"]

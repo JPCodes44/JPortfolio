@@ -14,7 +14,8 @@
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "browse": "uv run scripts/browse.py"
+    "browse": "uv run scripts/browse.py",
+    "refs": "uv run scripts/gather_refs.py"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

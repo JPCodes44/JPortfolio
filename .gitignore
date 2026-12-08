@@ -9,3 +9,7 @@ dist/
 __pycache__/
 screenshots/
 .convex/
+
+# web image-search results in refs (copyrighted; local moodboard only)
+refs/images/*/web/
+.vercel
