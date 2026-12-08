@@ -1,0 +1,68 @@
+name: CI/CD
+
+# main    -> production
+# staging -> staging (stable alias on a Vercel preview deployment)
+# pull requests -> checks only
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.5
+  VERCEL_CLI: vercel@68.9.0
+  STAGING_DOMAIN: jportfolio-staging.vercel.app
+
+jobs:
+  check:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run build
+
+  deploy:
+    name: Deploy to ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ENV: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ github.ref_name == 'main' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Pull Vercel project settings
+        run: bunx "$VERCEL_CLI" pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+      - name: Build
+        run: bunx "$VERCEL_CLI" build $PROD_FLAG --token="$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(bunx "$VERCEL_CLI" deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")
+          if [ "$VERCEL_ENV" = "preview" ]; then
+            bunx "$VERCEL_CLI" alias set "$url" "$STAGING_DOMAIN" --token="$VERCEL_TOKEN"
+            url="https://$STAGING_DOMAIN"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"

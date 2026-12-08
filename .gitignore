@@ -12,3 +12,4 @@ screenshots/
 
 # web image-search results in refs (copyrighted; local moodboard only)
 refs/images/*/web/
+.vercel
