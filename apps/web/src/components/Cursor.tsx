@@ -100,9 +100,12 @@ export function Cursor() {
       over = next;
       html.classList.toggle("cursor-hover", Boolean(next?.action));
       html.classList.toggle("cursor-info", Boolean(next?.text));
-      if (!next?.text || !changed) return; // on leaving, the old words stay while the box closes
-      kindEl.textContent = next.kind;
-      textEl.textContent = next.text;
+      if (!next?.text) return; // on leaving, the old words stay while the box closes
+      if (changed) {
+        kindEl.textContent = next.kind;
+        textEl.textContent = next.text;
+      }
+      // Measured on every pass, not only when the words change: a late webfont changes their size.
       size.w = words.offsetWidth;
       size.h = words.offsetHeight;
     };

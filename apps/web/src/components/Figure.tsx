@@ -28,11 +28,19 @@ export function Figure({ spec }: { spec: PlateSpec }) {
   );
 }
 
+/**
+ * A wide plate is pinned at the viewport centre while it plays (FlowScene, from 900 px up), so the whole
+ * plate has to fit on screen: its 16:10 frame is capped to the viewport height less the fixed header above
+ * it, the same clearance below, and the plate's own label and caption. Without the cap the frame is taller
+ * than the window on wide screens and the top of the drawing sits under the header.
+ */
+const WIDE_FIT = "mx-auto min-[900px]:max-w-[calc((100svh-18rem)*1.6)]";
+
 /** A plate on the page grid: under the text column, or across the full content width when `wide`. */
 export function PlateRow({ spec, wide = false }: { spec: PlateSpec; wide?: boolean }) {
   if (wide) {
     return (
-      <div className="mt-[16vh] md:mt-[24vh]">
+      <div className={`mt-[16vh] md:mt-[24vh] ${WIDE_FIT}`}>
         <Figure spec={spec} />
       </div>
     );

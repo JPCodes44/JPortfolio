@@ -180,7 +180,7 @@
   flex-wrap: wrap;
   column-gap: 0.7em;
   width: max-content;
-  max-width: min(34ch, 60vw);
+  max-width: min(26em, 60vw);
   padding: 0.5em 0.75em;
   color: var(--color-paper);
   opacity: 0;
