@@ -110,7 +110,8 @@
   transition-duration: 600ms;
 }
 
-/* ---- Cursor: a point of ink; an opal pearl develops around it over anything interactive ---- */
+/* ---- Cursor: a gliding point of ink, a tag that says what it is over, a pearl on what you can act on.
+   Following is slow (Cursor.tsx); every hover change here is quick. ---- */
 .has-cursor,
 .has-cursor * {
   cursor: none;
@@ -119,27 +120,58 @@
   cursor: auto;
 }
 .cursor-dot,
-.cursor-halo {
+.cursor-halo,
+.cursor-tag {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 70;
-  width: 0;
-  height: 0;
   pointer-events: none;
   opacity: 0;
   will-change: transform;
-  transition: opacity 400ms var(--ease-ghost);
+  transition: opacity 180ms ease-out;
+}
+.cursor-dot,
+.cursor-halo {
+  width: 0;
+  height: 0;
 }
 .cursor-halo {
   mix-blend-mode: multiply; /* pearl tints the paper, ink underneath stays readable */
 }
+/* The tag: a paper chip with a hairline, mono label type, wiping open from the dot's side. */
+.cursor-tag {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.7em;
+  width: max-content;
+  max-width: min(34ch, 60vw);
+  padding: 0.45em 0.7em;
+  border: 1px solid var(--color-line);
+  background: rgb(247 246 243 / 0.92);
+  color: var(--color-ink);
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity 180ms ease-out,
+    clip-path 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cursor-info .cursor-tag {
+  clip-path: inset(0);
+}
+.cursor-tag-kind {
+  color: var(--color-accent);
+}
+.cursor-tag-kind:empty {
+  display: none;
+}
 .has-cursor .cursor-dot,
-.has-cursor .cursor-halo {
+.has-cursor .cursor-halo,
+.has-cursor.cursor-info .cursor-tag {
   opacity: 1;
 }
 .has-cursor.cursor-out .cursor-dot,
-.has-cursor.cursor-out .cursor-halo {
+.has-cursor.cursor-out .cursor-halo,
+.has-cursor.cursor-out .cursor-tag {
   opacity: 0;
 }
 .cursor-dot::before,
@@ -148,9 +180,9 @@
   position: absolute;
   border-radius: 50%;
   transition:
-    scale 900ms var(--ease-ghost),
-    opacity 900ms var(--ease-ghost),
-    filter 900ms var(--ease-ghost);
+    scale 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms ease-out,
+    background-color 180ms ease-out;
 }
 .cursor-dot::before {
   inset: -3.5px;
@@ -158,9 +190,8 @@
 }
 .cursor-halo::before {
   inset: -28px;
-  scale: 0.2;
+  scale: 0.4;
   opacity: 0;
-  filter: blur(10px); /* develops out of the overexposure, like everything else on the page */
   background:
     radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.85), transparent 46%),
     conic-gradient(from 200deg, #cfc8f5, #c4ecdf, #fbd9c2, #cfc8f5);
@@ -172,18 +203,21 @@
 .cursor-hover .cursor-halo::before {
   scale: 1;
   opacity: 1;
-  filter: blur(0);
 }
 .cursor-hover .cursor-dot::before {
   scale: 0.6;
 }
 .cursor-press .cursor-dot::before {
   scale: 0.5;
-  transition-duration: 200ms;
+  transition-duration: 100ms;
 }
 .cursor-press.cursor-hover .cursor-halo::before {
   scale: 0.82;
-  transition-duration: 200ms;
+  transition-duration: 100ms;
+}
+/* Over something that only informs (a diagram), the dot takes the accent: the one live mark on the plate. */
+.cursor-info:not(.cursor-hover) .cursor-dot::before {
+  background: var(--color-accent);
 }
 @keyframes pearl {
   to {
@@ -347,6 +381,7 @@
   }
   .cursor-dot,
   .cursor-halo,
+  .cursor-tag,
   .cursor-dot::before,
   .cursor-halo::before {
     transition: none;

@@ -16,6 +16,8 @@ export function ChapterRail() {
             key={c.id}
             type="button"
             aria-label={c.label}
+            data-cursor={c.label}
+            data-cursor-kind="Jump to"
             aria-current={on ? "true" : undefined}
             onClick={() => scrollToChapter(c.id)}
             className="group flex h-5 cursor-pointer items-center justify-end gap-3"
