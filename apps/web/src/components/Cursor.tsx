@@ -3,33 +3,74 @@ import { gsap, prefersReducedMotion } from "../lib/motion";
 
 /*
  * The pointer as a point of ink. A small dot glides after the mouse, a touch slower and smoother than the
- * real pointer and never snapping; over anything you can act on, an opal pearl develops around it, trails
- * further behind, and leans toward the thing it is over, like the monolith's light following along.
+ * real pointer and never snapping. Over anything worth knowing about, a mono tag opens beside it saying what
+ * the thing is: where a link goes, which figure a diagram is, what a control does. Things you can act on also
+ * get an opal pearl that leans toward them. Hover changes are quick; only the following is slow.
+ *
+ * Any element can describe itself with `data-cursor="text"` and an optional `data-cursor-kind="prefix"`.
+ * Links, buttons and sliders are described from their own href and ARIA when they carry no such attributes.
+ *
  * Mouse only: touch and pen keep the system behaviour, and the native cursor is hidden only once a real
  * mouse has moved, so nothing disappears if this never runs. State lives in classes on <html> (styles.css).
  */
 
-const INTERACTIVE =
-  "a[href], button, summary, label, select, input, textarea, [role='button'], [role='slider'], [data-cursor]";
+const ACTION =
+  "a[href], button, summary, label, select, input, textarea, [role='button'], [role='slider']";
 
 /** How much of the remaining distance is covered per 60 Hz frame. Lower is slower and smoother. */
 const DOT_FOLLOW = 0.17; // about 0.3 s to settle: just behind the hand, never snapping
-const PEARL_FOLLOW = 0.075; // about 0.7 s: the light arrives after the ink
+const PEARL_FOLLOW = 0.11; // the light arrives just after the ink
 /** The pearl leans this far toward the centre of targets no larger than MAGNET_MAX px. */
 const MAGNET = 0.3;
 const MAGNET_MAX = 260;
+/** The tag sits this far from the dot and flips sides before it would leave the viewport. */
+const TAG_GAP = 16;
 
 /** Frame-rate independent lerp factor equivalent to `per60` per 60 Hz frame. */
 const ease = (per60: number, dt: number) => 1 - (1 - per60) ** (dt * 60);
 
+type Info = { el: Element; kind: string; text: string; action: boolean };
+
+const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+
+/** What to say about whatever is under the pointer, from the innermost element that has something to say. */
+function describe(from: Element | null): Info | null {
+  const el = from?.closest(`${ACTION}, [data-cursor]`);
+  if (!el) return null;
+  const action = el.matches(ACTION);
+  if (el instanceof HTMLElement && el.dataset.cursor) {
+    return { el, kind: el.dataset.cursorKind ?? "", text: el.dataset.cursor, action };
+  }
+  if (el.getAttribute("role") === "slider") {
+    const text = clean(el.getAttribute("aria-valuetext") ?? el.getAttribute("aria-label"));
+    return { el, kind: "Drag", text, action };
+  }
+  if (el instanceof HTMLAnchorElement) {
+    const href = el.getAttribute("href") ?? "";
+    const label = clean(el.getAttribute("aria-label") ?? el.textContent).replace(/\s*↗$/, "");
+    if (href.startsWith("#")) return { el, kind: "Jump to", text: label, action };
+    if (href.startsWith("mailto:")) return { el, kind: "Write to", text: href.slice(7), action };
+    if (href.startsWith("tel:")) return { el, kind: "Call", text: label, action };
+    const text = `${el.hostname.replace(/^www\./, "")}${el.pathname.replace(/\/$/, "")}`;
+    return { el, kind: "Open ↗", text, action };
+  }
+  return { el, kind: "", text: clean(el.getAttribute("aria-label") ?? el.textContent), action };
+}
+
 export function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const haloRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
+  const kindRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const dot = dotRef.current;
     const halo = haloRef.current;
-    if (!dot || !halo) return;
+    const tag = tagRef.current;
+    const kindEl = kindRef.current;
+    const textEl = textRef.current;
+    if (!dot || !halo || !tag || !kindEl || !textEl) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     const html = document.documentElement;
@@ -37,7 +78,8 @@ export function Cursor() {
     const pos = { x: 0, y: 0 }; // the real pointer
     const ink = { x: 0, y: 0 }; // the dot, gliding after it
     const trail = { x: 0, y: 0 }; // the pearl, slower still
-    let over: Element | null = null; // the interactive element under the pointer
+    const tagSize = { w: 0, h: 0 };
+    let over: Info | null = null;
     let seen = false;
     let running = false;
     let scrollCheck = 0;
@@ -45,19 +87,40 @@ export function Cursor() {
     const place = (el: HTMLElement, x: number, y: number) => {
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     };
-    const setHover = (el: Element | null) => {
-      over = el?.closest(INTERACTIVE) ?? null;
-      html.classList.toggle("cursor-hover", Boolean(over));
+
+    const setHover = (from: Element | null) => {
+      const next = describe(from);
+      const changed = next?.kind !== over?.kind || next?.text !== over?.text;
+      over = next;
+      html.classList.toggle("cursor-hover", Boolean(next?.action));
+      html.classList.toggle("cursor-info", Boolean(next?.text));
+      if (!next?.text || !changed) return; // on leaving, the old words stay while the tag fades
+      kindEl.textContent = next.kind;
+      textEl.textContent = next.text;
+      tagSize.w = tag.offsetWidth;
+      tagSize.h = tag.offsetHeight;
     };
 
     /** Where the pearl wants to be: on the pointer, leaning toward the centre of a small target. */
     const pearlTarget = () => {
-      const r = over?.getBoundingClientRect();
-      if (!r || r.width > MAGNET_MAX || r.height > MAGNET_MAX) return pos;
+      if (!over?.action) return pos;
+      const r = over.el.getBoundingClientRect();
+      if (r.width > MAGNET_MAX || r.height > MAGNET_MAX) return pos;
       return {
         x: pos.x + (r.left + r.width / 2 - pos.x) * MAGNET,
         y: pos.y + (r.top + r.height / 2 - pos.y) * MAGNET,
       };
+    };
+
+    /** The tag rides with the dot: below-right of it, flipping to the other side at the viewport edges. */
+    const placeTag = () => {
+      const right = ink.x + TAG_GAP + tagSize.w <= window.innerWidth - 8;
+      const below = ink.y + TAG_GAP + tagSize.h <= window.innerHeight - 8;
+      place(
+        tag,
+        right ? ink.x + TAG_GAP : ink.x - TAG_GAP - tagSize.w,
+        below ? ink.y + TAG_GAP : ink.y - TAG_GAP - tagSize.h,
+      );
     };
 
     // Dot and pearl chase their targets; the ticker stops once both have arrived.
@@ -83,6 +146,7 @@ export function Cursor() {
       }
       place(dot, ink.x, ink.y);
       place(halo, trail.x, trail.y);
+      placeTag();
     };
     const wake = () => {
       if (running) return;
@@ -98,8 +162,6 @@ export function Cursor() {
         seen = true;
         ink.x = trail.x = pos.x;
         ink.y = trail.y = pos.y;
-        place(dot, pos.x, pos.y);
-        place(halo, pos.x, pos.y);
         html.classList.add("has-cursor");
       }
       html.classList.remove("cursor-out");
@@ -142,7 +204,13 @@ export function Cursor() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("blur", onLeave);
       html.removeEventListener("mouseleave", onLeave);
-      html.classList.remove("has-cursor", "cursor-hover", "cursor-press", "cursor-out");
+      html.classList.remove(
+        "has-cursor",
+        "cursor-hover",
+        "cursor-info",
+        "cursor-press",
+        "cursor-out",
+      );
     };
   }, []);
 
@@ -150,6 +218,10 @@ export function Cursor() {
     <>
       <div ref={haloRef} className="cursor-halo" aria-hidden="true" />
       <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
+      <div ref={tagRef} className="cursor-tag t-label" aria-hidden="true">
+        <span ref={kindRef} className="cursor-tag-kind" />
+        <span ref={textRef} />
+      </div>
     </>
   );
 }

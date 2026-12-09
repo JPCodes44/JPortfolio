@@ -19,7 +19,7 @@ export function Plate({
           <span className="text-accent">Fig. {fig}</span> · {title}
         </span>
       </div>
-      <div className="plate-frame">
+      <div className="plate-frame" data-cursor={title} data-cursor-kind={`Fig. ${fig}`}>
         {children}
         <span className="plate-tick" data-c="tl" />
         <span className="plate-tick" data-c="tr" />
