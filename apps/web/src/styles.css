@@ -147,26 +147,35 @@
   content: "";
   position: absolute;
   border-radius: 50%;
-  transition: scale 600ms var(--ease-ghost);
+  transition:
+    scale 900ms var(--ease-ghost),
+    opacity 900ms var(--ease-ghost),
+    filter 900ms var(--ease-ghost);
 }
 .cursor-dot::before {
   inset: -3.5px;
   background: var(--color-ink);
 }
 .cursor-halo::before {
-  inset: -24px;
-  scale: 0;
+  inset: -28px;
+  scale: 0.2;
+  opacity: 0;
+  filter: blur(10px); /* develops out of the overexposure, like everything else on the page */
   background:
     radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.85), transparent 46%),
     conic-gradient(from 200deg, #cfc8f5, #c4ecdf, #fbd9c2, #cfc8f5);
   box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.16);
-  animation: pearl 14s linear infinite;
+  animation:
+    pearl 14s linear infinite,
+    pearl-breath 4.2s ease-in-out infinite;
 }
 .cursor-hover .cursor-halo::before {
   scale: 1;
+  opacity: 1;
+  filter: blur(0);
 }
 .cursor-hover .cursor-dot::before {
-  scale: 0.7;
+  scale: 0.6;
 }
 .cursor-press .cursor-dot::before {
   scale: 0.5;
@@ -179,6 +188,11 @@
 @keyframes pearl {
   to {
     rotate: 360deg;
+  }
+}
+@keyframes pearl-breath {
+  50% {
+    transform: scale(1.07);
   }
 }
 
