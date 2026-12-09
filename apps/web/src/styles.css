@@ -314,6 +314,36 @@
   border-right-width: 1px;
 }
 
+/*
+ * A plate that fills the screen while pinned (FlowScene, from 900 px up, where it pins).
+ * The frame is the full viewport height. The drawing keeps its 640 x 400 box at --u px per unit, as large as
+ * fits: full width, or until viewBox rows 14..350 (every label and line of both stages) fit between the fixed
+ * header and the bottom edge. The box is then hung so row 14 sits just under the header; whatever falls
+ * outside the frame is empty margin. SVG and canvases share the box, so they stay registered.
+ */
+@media (min-width: 900px) {
+  .plate-fill-row {
+    container-type: inline-size;
+  }
+  .plate-fill {
+    --hdr: 4.5rem;
+    --foot: 3.5rem; /* clears the fixed section index at the bottom left */
+    --u: min(100cqw / 640, (100svh - var(--hdr) - var(--foot)) / 336);
+    width: calc(var(--u) * 640);
+    margin-inline: auto;
+  }
+  .plate-fill .plate-frame {
+    aspect-ratio: auto;
+    height: min(100svh, var(--hdr) + var(--u) * 386 + var(--foot));
+    overflow: clip;
+  }
+  .plate-fill .plate-frame > svg,
+  .plate-fill .plate-frame > canvas {
+    inset: calc(var(--hdr) - var(--u) * 14) 0 auto;
+    height: calc(var(--u) * 400);
+  }
+}
+
 /* SVG stroke classes. Use these; do not hard-code colours inside illustrations. */
 .ink,
 .ink-thin,

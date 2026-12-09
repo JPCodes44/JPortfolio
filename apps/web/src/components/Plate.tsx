@@ -5,15 +5,18 @@ export function Plate({
   fig,
   title,
   caption,
+  fill = false,
   children,
 }: {
   fig: string;
   title: string;
   caption: string;
+  /** Fill the viewport while pinned (styles.css, .plate-fill). */
+  fill?: boolean;
   children: ReactNode;
 }) {
   return (
-    <figure className="plate">
+    <figure className={fill ? "plate plate-fill" : "plate"}>
       <div className="t-label mb-3 flex justify-between text-mute">
         <span>
           <span className="text-accent">Fig. {fig}</span> · {title}

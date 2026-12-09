@@ -309,7 +309,8 @@ const fmt = {
   dP: (v: number) => v.toFixed(1),
   mdot: (v: number) => (v * 1000).toFixed(2),
 };
-const LEGEND = { x: 488, y: 368, w: 104, h: 5 };
+// In the readout row, so nothing sits below y = 350 (the fullscreen plate only guarantees 14..350).
+const LEGEND = { x: 488, y: 328, w: 104, h: 5 };
 const U_LEGEND_MAX = U_PEAK.toFixed(1);
 
 const TAP1_X = xView(X_TAP1);
@@ -585,11 +586,12 @@ export function FlowScene() {
         tl.to({}, { duration: 1 }, 7.8);
 
         if (c.conditions?.desktop) {
+          // The frame fills the viewport (styles.css, .plate-fill): pin the plate when the frame reaches the top.
           const pinEl = (svg.closest(".plate") as HTMLElement | null) ?? svg.parentElement;
           ScrollTrigger.create({
-            trigger: pinEl,
+            trigger: svg.parentElement,
             pin: pinEl,
-            start: "center center",
+            start: "top top",
             end: () => `+=${window.innerHeight * 2.5}`,
             scrub: 0.6,
             animation: tl,
@@ -811,13 +813,13 @@ export function FlowScene() {
             flow →
           </text>
 
-          {/* Scale bar: 20 mm */}
+          {/* Scale bar: 20 mm, top right under the stage rail */}
           <g className="plan-note">
             <path
-              d={`M28 372L${28 + 20 * MM} 372M28 369L28 375M${28 + 20 * MM} 369L${28 + 20 * MM} 375`}
+              d={`M${612 - 20 * MM} 74L612 74M${612 - 20 * MM} 71L${612 - 20 * MM} 77M612 71L612 77`}
               className="ink-thin"
             />
-            <text x={28 + 20 * MM + 6} y={375} className="note note-mute">
+            <text x={612 - 20 * MM - 6} y={77} textAnchor="end" className="note note-mute">
               20 <tspan style={NOCAPS}>mm</tspan>
             </text>
           </g>
