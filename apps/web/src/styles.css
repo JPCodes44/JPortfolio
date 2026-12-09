@@ -110,8 +110,8 @@
   transition-duration: 600ms;
 }
 
-/* ---- Cursor: a gliding point of ink, a tag that says what it is over, a pearl on what you can act on.
-   Following is slow (Cursor.tsx); every hover change here is quick. ---- */
+/* ---- Cursor: a gliding point of ink that opens into an ink box of words over anything worth knowing
+   about, plus a pearl on what you can act on. Following is slow (Cursor.tsx); hover changes are quick. ---- */
 .has-cursor,
 .has-cursor * {
   cursor: none;
@@ -120,82 +120,97 @@
   cursor: auto;
 }
 .cursor-dot,
-.cursor-halo,
-.cursor-tag {
+.cursor-halo {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 70;
+  width: 0;
+  height: 0;
   pointer-events: none;
   opacity: 0;
   will-change: transform;
   transition: opacity 180ms ease-out;
 }
-.cursor-dot,
-.cursor-halo {
-  width: 0;
-  height: 0;
-}
 .cursor-halo {
   mix-blend-mode: multiply; /* pearl tints the paper, ink underneath stays readable */
 }
-/* The tag: a paper chip with a hairline, mono label type, wiping open from the dot's side. */
-.cursor-tag {
+.has-cursor .cursor-dot,
+.has-cursor .cursor-halo {
+  opacity: 1;
+}
+.has-cursor.cursor-out .cursor-dot,
+.has-cursor.cursor-out .cursor-halo {
+  opacity: 0;
+}
+
+/* The dot. Cursor.tsx sets width, height and translate: 7 px round at rest, the size of its words when open. */
+.cursor-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  translate: -3.5px -3.5px;
+  overflow: hidden;
+  border-radius: 3.5px;
+  background: var(--color-ink);
+  transition:
+    width 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-radius 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 100ms ease-out;
+}
+.cursor-info .cursor-box {
+  border-radius: 0;
+}
+.cursor-press .cursor-box {
+  scale: 0.8;
+}
+.cursor-press.cursor-info .cursor-box {
+  scale: 0.97;
+}
+/* Paper type on ink. Laid out at full size from the start so the box reveals it rather than reflowing it. */
+.cursor-words {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.7em;
   width: max-content;
   max-width: min(34ch, 60vw);
-  padding: 0.45em 0.7em;
-  border: 1px solid var(--color-line);
-  background: rgb(247 246 243 / 0.92);
-  color: var(--color-ink);
-  clip-path: inset(0 100% 0 0);
-  transition:
-    opacity 180ms ease-out,
-    clip-path 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  padding: 0.5em 0.75em;
+  color: var(--color-paper);
+  opacity: 0;
+  transition: opacity 100ms ease-out;
 }
-.cursor-info .cursor-tag {
-  clip-path: inset(0);
+.cursor-info .cursor-words {
+  opacity: 1;
+  transition: opacity 160ms ease-out 80ms;
 }
-.cursor-tag-kind {
+.cursor-kind {
   color: var(--color-accent);
 }
-.cursor-tag-kind:empty {
+.cursor-kind:empty {
   display: none;
 }
-.has-cursor .cursor-dot,
-.has-cursor .cursor-halo,
-.has-cursor.cursor-info .cursor-tag {
-  opacity: 1;
-}
-.has-cursor.cursor-out .cursor-dot,
-.has-cursor.cursor-out .cursor-halo,
-.has-cursor.cursor-out .cursor-tag {
-  opacity: 0;
-}
-.cursor-dot::before,
+
 .cursor-halo::before {
   content: "";
   position: absolute;
-  border-radius: 50%;
-  transition:
-    scale 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 180ms ease-out,
-    background-color 180ms ease-out;
-}
-.cursor-dot::before {
-  inset: -3.5px;
-  background: var(--color-ink);
-}
-.cursor-halo::before {
   inset: -28px;
+  border-radius: 50%;
   scale: 0.4;
   opacity: 0;
   background:
     radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.85), transparent 46%),
     conic-gradient(from 200deg, #cfc8f5, #c4ecdf, #fbd9c2, #cfc8f5);
   box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.16);
+  transition:
+    scale 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms ease-out;
   animation:
     pearl 14s linear infinite,
     pearl-breath 4.2s ease-in-out infinite;
@@ -204,20 +219,9 @@
   scale: 1;
   opacity: 1;
 }
-.cursor-hover .cursor-dot::before {
-  scale: 0.6;
-}
-.cursor-press .cursor-dot::before {
-  scale: 0.5;
-  transition-duration: 100ms;
-}
 .cursor-press.cursor-hover .cursor-halo::before {
   scale: 0.82;
   transition-duration: 100ms;
-}
-/* Over something that only informs (a diagram), the dot takes the accent: the one live mark on the plate. */
-.cursor-info:not(.cursor-hover) .cursor-dot::before {
-  background: var(--color-accent);
 }
 @keyframes pearl {
   to {
@@ -381,8 +385,8 @@
   }
   .cursor-dot,
   .cursor-halo,
-  .cursor-tag,
-  .cursor-dot::before,
+  .cursor-box,
+  .cursor-words,
   .cursor-halo::before {
     transition: none;
     animation: none;

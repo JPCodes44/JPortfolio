@@ -3,9 +3,10 @@ import { gsap, prefersReducedMotion } from "../lib/motion";
 
 /*
  * The pointer as a point of ink. A small dot glides after the mouse, a touch slower and smoother than the
- * real pointer and never snapping. Over anything worth knowing about, a mono tag opens beside it saying what
- * the thing is: where a link goes, which figure a diagram is, what a control does. Things you can act on also
- * get an opal pearl that leans toward them. Hover changes are quick; only the following is slow.
+ * real pointer and never snapping. Over anything worth knowing about, the dot itself opens into a small ink
+ * box with paper type saying what the thing is: where a link goes, which figure a diagram is, what a control
+ * does. Things you can act on also get an opal pearl that leans toward them. Hover changes are quick; only
+ * the following is slow.
  *
  * Any element can describe itself with `data-cursor="text"` and an optional `data-cursor-kind="prefix"`.
  * Links, buttons and sliders are described from their own href and ARIA when they carry no such attributes.
@@ -23,8 +24,10 @@ const PEARL_FOLLOW = 0.11; // the light arrives just after the ink
 /** The pearl leans this far toward the centre of targets no larger than MAGNET_MAX px. */
 const MAGNET = 0.3;
 const MAGNET_MAX = 260;
-/** The tag sits this far from the dot and flips sides before it would leave the viewport. */
-const TAG_GAP = 16;
+/** Resting dot diameter, px. */
+const DOT = 7;
+/** The open box sits this far from the pointer, so what is under it stays readable, and flips at the edges. */
+const BOX_GAP = 12;
 
 /** Frame-rate independent lerp factor equivalent to `per60` per 60 Hz frame. */
 const ease = (per60: number, dt: number) => 1 - (1 - per60) ** (dt * 60);
@@ -60,17 +63,19 @@ function describe(from: Element | null): Info | null {
 export function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const haloRef = useRef<HTMLDivElement>(null);
-  const tagRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const wordsRef = useRef<HTMLDivElement>(null);
   const kindRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const dot = dotRef.current;
     const halo = haloRef.current;
-    const tag = tagRef.current;
+    const box = boxRef.current;
+    const words = wordsRef.current;
     const kindEl = kindRef.current;
     const textEl = textRef.current;
-    if (!dot || !halo || !tag || !kindEl || !textEl) return;
+    if (!dot || !halo || !box || !words || !kindEl || !textEl) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     const html = document.documentElement;
@@ -78,7 +83,8 @@ export function Cursor() {
     const pos = { x: 0, y: 0 }; // the real pointer
     const ink = { x: 0, y: 0 }; // the dot, gliding after it
     const trail = { x: 0, y: 0 }; // the pearl, slower still
-    const tagSize = { w: 0, h: 0 };
+    const size = { w: 0, h: 0 }; // the open box, measured from its words
+    let shape = "";
     let over: Info | null = null;
     let seen = false;
     let running = false;
@@ -94,11 +100,11 @@ export function Cursor() {
       over = next;
       html.classList.toggle("cursor-hover", Boolean(next?.action));
       html.classList.toggle("cursor-info", Boolean(next?.text));
-      if (!next?.text || !changed) return; // on leaving, the old words stay while the tag fades
+      if (!next?.text || !changed) return; // on leaving, the old words stay while the box closes
       kindEl.textContent = next.kind;
       textEl.textContent = next.text;
-      tagSize.w = tag.offsetWidth;
-      tagSize.h = tag.offsetHeight;
+      size.w = words.offsetWidth;
+      size.h = words.offsetHeight;
     };
 
     /** Where the pearl wants to be: on the pointer, leaning toward the centre of a small target. */
@@ -112,15 +118,24 @@ export function Cursor() {
       };
     };
 
-    /** The tag rides with the dot: below-right of it, flipping to the other side at the viewport edges. */
-    const placeTag = () => {
-      const right = ink.x + TAG_GAP + tagSize.w <= window.innerWidth - 8;
-      const below = ink.y + TAG_GAP + tagSize.h <= window.innerHeight - 8;
-      place(
-        tag,
-        right ? ink.x + TAG_GAP : ink.x - TAG_GAP - tagSize.w,
-        below ? ink.y + TAG_GAP : ink.y - TAG_GAP - tagSize.h,
-      );
+    /**
+     * The dot's shape: a circle centred on the pointer, or the box of words opening away from it
+     * (below-right, flipping at the viewport edges). Only written when it changes, so CSS can ease it.
+     */
+    const shapeBox = () => {
+      const open = Boolean(over?.text);
+      const w = open ? size.w : DOT;
+      const h = open ? size.h : DOT;
+      const right = ink.x + BOX_GAP + size.w <= window.innerWidth - 8;
+      const below = ink.y + BOX_GAP + size.h <= window.innerHeight - 8;
+      const x = open ? (right ? BOX_GAP : -BOX_GAP - w) : -DOT / 2;
+      const y = open ? (below ? BOX_GAP : -BOX_GAP - h) : -DOT / 2;
+      const next = `${w}|${h}|${x}|${y}`;
+      if (next === shape) return;
+      shape = next;
+      box.style.width = `${w}px`;
+      box.style.height = `${h}px`;
+      box.style.translate = `${x}px ${y}px`;
     };
 
     // Dot and pearl chase their targets; the ticker stops once both have arrived.
@@ -146,7 +161,7 @@ export function Cursor() {
       }
       place(dot, ink.x, ink.y);
       place(halo, trail.x, trail.y);
-      placeTag();
+      shapeBox();
     };
     const wake = () => {
       if (running) return;
@@ -166,6 +181,7 @@ export function Cursor() {
       }
       html.classList.remove("cursor-out");
       setHover(e.target instanceof Element ? e.target : null);
+      shapeBox();
       wake();
     };
 
@@ -175,6 +191,7 @@ export function Cursor() {
       scrollCheck = requestAnimationFrame(() => {
         scrollCheck = 0;
         setHover(document.elementFromPoint(pos.x, pos.y));
+        shapeBox();
         wake();
       });
     };
@@ -217,10 +234,13 @@ export function Cursor() {
   return (
     <>
       <div ref={haloRef} className="cursor-halo" aria-hidden="true" />
-      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
-      <div ref={tagRef} className="cursor-tag t-label" aria-hidden="true">
-        <span ref={kindRef} className="cursor-tag-kind" />
-        <span ref={textRef} />
+      <div ref={dotRef} className="cursor-dot" aria-hidden="true">
+        <div ref={boxRef} className="cursor-box">
+          <div ref={wordsRef} className="cursor-words t-label">
+            <span ref={kindRef} className="cursor-kind" />
+            <span ref={textRef} />
+          </div>
+        </div>
       </div>
     </>
   );
