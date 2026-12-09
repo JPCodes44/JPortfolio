@@ -1,0 +1,20 @@
+<!-- Justin Mak mark: the opal monolith in an ink hairline, with the one orange point beside it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Justin Mak">
+  <defs>
+    <linearGradient id="opal" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#b9aef0"/>
+      <stop offset="0.5" stop-color="#a9e2cf"/>
+      <stop offset="1" stop-color="#f7bd98"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0.42" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="rotate(4 32 32)">
+    <rect x="15" y="5" width="27" height="54" rx="13.5" fill="url(#opal)"/>
+    <rect x="15" y="5" width="27" height="54" rx="13.5" fill="url(#core)"/>
+    <rect x="15" y="5" width="27" height="54" rx="13.5" fill="none" stroke="#111" stroke-width="3.4"/>
+  </g>
+  <circle cx="54" cy="53" r="6.5" fill="#e8642c"/>
+</svg>

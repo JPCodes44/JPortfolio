@@ -27,7 +27,7 @@ function useClock() {
   return clock.format(now);
 }
 
-/** Fixed, transparent: name, local time, three chapter links. Labels only. */
+/** Fixed, transparent: the mark and name, local time, three chapter links. Labels only. */
 export function Header() {
   const time = useClock();
   return (
@@ -42,6 +42,13 @@ export function Header() {
           scrollToChapter(chapters[0].id);
         }}
       >
+        <img
+          src="/logo.svg"
+          alt=""
+          width={20}
+          height={20}
+          className="mr-2 inline-block size-[1.9em] align-[-0.62em]"
+        />
         {person.name}
       </a>
       <p className="hidden text-mute sm:block">
